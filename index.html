@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LMS Informatika SMP Kelas VIII</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        /* Custom scrollbar for aesthetics */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-active { border-bottom-width: 2px; border-color: #2563eb; color: #2563eb; font-weight: 600; }
+        .tab-inactive { border-bottom-width: 2px; border-color: transparent; color: #64748b; font-weight: 500; }
+        .tab-inactive:hover { color: #2563eb; border-color: #bfdbfe; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen overflow-hidden flex">
+
+    <!-- Mobile overlay -->
+    <div id="mobile-overlay" onclick="LMSApp.toggleSidebar()" class="fixed inset-0 bg-gray-900 bg-opacity-50 z-20 hidden md:hidden transition-opacity"></div>
+    
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 w-72 bg-white border-r border-gray-200 flex flex-col z-30 transition-transform duration-300 ease-in-out shadow-lg md:shadow-none">
+        <div class="p-5 bg-gradient-to-r from-blue-700 to-blue-800 text-white flex items-center shadow-md">
+            <svg class="w-8 h-8 mr-3 text-blue-200" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">LMS Informatika</h1>
+                <p class="text-xs text-blue-200 mt-0.5">Buku Siswa Kelas VIII</p>
+            </div>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4 px-3">
+            <p class="px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Daftar Materi</p>
+            <ul id="sidebar-menu" class="space-y-1"></ul>
+        </div>
+        <div class="p-4 border-t border-gray-200 text-center text-xs text-gray-500">
+            &copy; 2026 App LMS Guru
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-screen overflow-hidden relative w-full">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 px-6 py-4 flex items-center justify-between z-10">
+            <div class="flex items-center">
+                <button onclick="LMSApp.toggleSidebar()" class="md:hidden mr-4 text-gray-500 hover:text-blue-600 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </button>
+                <h2 id="chapter-title" class="text-xl md:text-2xl font-bold text-gray-800">Memuat Data...</h2>
+            </div>
+        </header>
+
+        <!-- Tabs Navigation -->
+        <div class="bg-white border-b border-gray-200 px-2 md:px-6 flex space-x-2 md:space-x-8 z-10 overflow-x-auto">
+            <button id="tab-summary" onclick="LMSApp.selectTab('summary')" class="tab-active py-4 px-2 text-sm whitespace-nowrap transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                Ringkasan Materi
+            </button>
+            <button id="tab-practice" onclick="LMSApp.selectTab('practice')" class="tab-inactive py-4 px-2 text-sm whitespace-nowrap transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Latihan (10 Soal)
+            </button>
+            <button id="tab-exam" onclick="LMSApp.selectTab('exam')" class="tab-inactive py-4 px-2 text-sm whitespace-nowrap transition-colors flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                Ulangan Harian
+            </button>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div id="content-area" class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50 pb-24">
+            <!-- Dynamic Content will be injected here -->
+        </div>
+    </main>
+
+    <script>
+        const chaptersData = [
+            {
+                id: "bab1",
+                title: "Bab 1: Informatika & Pembelajarannya",
+                summary: `
+                    <div class="prose max-w-none">
+                        <h3 class="text-xl font-bold text-blue-800 mb-3 border-b pb-2">A. Informatika dan Profil Pelajar Pancasila</h3>
+                        <p class="mb-4 text-gray-700 leading-relaxed">Semua pelajaran dalam kurikulum Indonesia ditujukan untuk membentuk <strong>Profil Pelajar Pancasila</strong>, yaitu pelajar sepanjang hayat yang memiliki kompetensi global dan berperilaku sesuai nilai-nilai Pancasila. Enam dimensinya adalah: Beriman dan bertakwa, Berkebinekaan global, Bergotong royong, Mandiri, Bernalar kritis, dan Kreatif. Melalui Informatika, siswa menyiapkan diri sebagai warga dunia digital yang beretika, mampu berkolaborasi, dan kritis.</p>
+                        
+                        <h3 class="text-xl font-bold text-blue-800 mb-3 border-b pb-2 mt-6">B. Cara Belajar Informatika</h3>
+                        <p class="mb-2 text-gray-700">Lima hal utama yang menjadi keunikan cara belajar Informatika:</p>
+                        <ul class="list-disc ml-6 mb-4 text-gray-700 space-y-1">
+                            <li><strong>Materi tentang Konsep Informatika:</strong> Mempelajari teori melalui bacaan lalu berlatih, atau bereksplorasi mandiri.</li>
+                            <li><strong>Belajar Lewat Kasus Nyata:</strong> Menyelesaikan persoalan kehidupan sehari-hari (mencari kesamaan pola).</li>
+                            <li><strong>Aktivitas Terstruktur:</strong> Melakukan kegiatan *plugged* (dengan komputer) maupun *unplugged* (tanpa komputer).</li>
+                            <li><strong>Pentingnya Refleksi:</strong> Mengendapkan materi dan mengoneksikan dengan pengalaman nyata.</li>
+                            <li><strong>Minat dan Motivasi:</strong> Belajar untuk menjadi pencipta (*creator*) artefak digital, bukan sekadar pengguna.</li>
+                        </ul>
+                        
+                        <h3 class="text-xl font-bold text-blue-800 mb-3 border-b pb-2 mt-6">C. Kilas Balik dan Apa yang Dipelajari di Kelas VIII</h3>
+                        <p class="mb-4 text-gray-700">Di kelas VIII, kita memperdalam 8 elemen Informatika: Berpikir Komputasional (BK), Teknologi Informasi dan Komunikasi (TIK), Sistem Komputer (SK), Jaringan Komputer dan Internet (JKI), Analisis Data (AD), Algoritma dan Pemrograman (AP - Scratch & Blockly), Dampak Sosial Informatika (DSI), dan Praktika Lintas Bidang (PLB).</p>
+                        
+                        <h3 class="text-xl font-bold text-blue-800 mb-3 border-b pb-2 mt-6">D. Hasil Belajar</h3>
+                        <p class="mb-4 text-gray-700">Hasil belajar diwujudkan dalam <strong>Artefak Komputasional</strong> (karya nyata berupa program, laporan, atau infografis) yang dinilai dari sisi makna, kebenaran, akurasi konten, serta keindahan kemasan.</p>
+                    </div>
+                `,
+                practice: [
+                    { q: "Apa tujuan utama dari seluruh mata pelajaran dalam kurikulum Indonesia, termasuk Informatika?", options: ["Mahir menggunakan gadget", "Membentuk Profil Pelajar Pancasila", "Menjadi programmer ahli", "Hafal perangkat keras komputer"], answer: 1 },
+                    { q: "Berikut ini adalah dimensi dari Profil Pelajar Pancasila, KECUALI...", options: ["Individualis", "Bergotong royong", "Berkebinekaan global", "Bernalar kritis"], answer: 0 },
+                    { q: "Mempelajari Informatika tanpa menggunakan perangkat komputer atau elektronik disebut pembelajaran...", options: ["Plugged", "Online", "Unplugged", "Daring"], answer: 2 },
+                    { q: "Proses merenungkan, mengendapkan materi, dan mengoneksikan pengalaman setelah belajar disebut...", options: ["Eksplorasi", "Apersepsi", "Refleksi", "Evaluasi"], answer: 2 },
+                    { q: "Hasil karya nyata dari proses belajar informatika seperti program atau infografis disebut...", options: ["Sistem Operasi", "Artefak Komputasional", "Jaringan Komputer", "Konten Digital"], answer: 1 },
+                    { q: "Materi mengenai *Scratch* dan *Blockly* dipelajari pada elemen...", options: ["Sistem Komputer (SK)", "Analisis Data (AD)", "Dampak Sosial Informatika (DSI)", "Algoritma Pemrograman (AP)"], answer: 3 },
+                    { q: "Bekerja sama dengan teman dari latar belakang berbeda di dunia maya mencerminkan dimensi...", options: ["Berkebinekaan global", "Mandiri", "Kreatif", "Bernalar kritis"], answer: 0 },
+                    { q: "Salah satu harapan guru kepada siswa setelah belajar Informatika adalah...", options: ["Mampu menghafal semua shortcut keyboard", "Hanya menjadi pengguna aplikasi", "Menerapkan berpikir komputasional untuk memecahkan persoalan", "Mampu merakit ponsel pintar"], answer: 2 },
+                    { q: "Aktivitas belajar informatika dirancang untuk melatih...", options: ["Kegiatan fisik dan olahraga", "Hafalan teori", "Olah pikir terstruktur, efisien, dan efektif", "Keterampilan mengetik cepat"], answer: 2 },
+                    { q: "Cyberbullying dan etika bermedia sosial dibahas pada elemen...", options: ["Teknologi Informasi (TIK)", "Praktik Lintas Bidang (PLB)", "Dampak Sosial Informatika (DSI)", "Jaringan Komputer (JKI)"], answer: 2 }
+                ],
+                examPG: [
+                    { q: "Karakter warga digital yang baik diwujudkan oleh pelajar Indonesia melalui...", options: ["UUD 1945", "Profil Pelajar Pancasila", "Kurikulum Sekolah", "Peraturan Pemerintah"], answer: 1 },
+                    { q: "Saat menyelesaikan masalah dengan mengidentifikasi pola yang sama dari kasus lain, kita sedang menerapkan prinsip...", options: ["Kreatifitas Seni", "Berpikir Komputasional", "Pemrograman Visual", "Jaringan Lokal"], answer: 1 },
+                    { q: "Pembuatan laporan yang mengintegrasikan konten dari aplikasi perkantoran (Word, Excel) merupakan materi dari elemen...", options: ["Sistem Komputer", "Berpikir Komputasional", "Teknologi Informasi dan Komunikasi", "Analisis Data"], answer: 2 },
+                    { q: "Dunia maya digital yang diciptakan oleh manusia dalam informatika disebut juga...", options: ["Dunia natural", "Dunia artifisial", "Dunia paralel", "Dunia khayal"], answer: 1 },
+                    { q: "Buku siswa Informatika kelas VIII melanjutkan materi yang telah dipelajari pada kelas...", options: ["VII", "VI", "IX", "X"], answer: 0 },
+                    { q: "Sebuah laporan komputasional akan dinilai baik jika memperhatikan aspek...", options: ["Isinya panjang dan menyalin sumber", "Hanya mengandalkan gambar menarik", "Makna, kebenaran, akurasi, dan kemasan", "Ditulis dengan tangan"], answer: 2 },
+                    { q: "Robot kecil yang digunakan untuk belajar pemrograman algoritma di kelas VIII disebut...", options: ["Android", "Ozobot", "Gundam", "Lego Mindstorm"], answer: 1 },
+                    { q: "Keterampilan membaca bacaan digital diajarkan karena...", options: ["Buku cetak sudah tidak ada", "Teknik membaca digital berbeda dengan bacaan cetak", "Bacaan digital selalu lebih pendek", "Lebih menghemat biaya"], answer: 1 },
+                    { q: "Berikut yang bukan merupakan komponen elemen informatika adalah...", options: ["Jaringan Komputer dan Internet", "Analisis Data", "Dampak Sosial Informatika", "Fisika Komputasi"], answer: 3 },
+                    { q: "Sikap saat kita berdiskusi membagi tugas membuat karya digital kelompok mencerminkan nilai Pancasila, yaitu...", options: ["Mandiri", "Bergotong royong", "Beriman", "Bernalar Kritis"], answer: 1 }
+                ],
+                examEssay: [
+                    { q: "Sebutkan keenam dimensi Profil Pelajar Pancasila!", expected: "1. Beriman, bertakwa kepada Tuhan YME, dan berakhlak mulia.\n2. Berkebinekaan global.\n3. Bergotong royong.\n4. Mandiri.\n5. Bernalar kritis.\n6. Kreatif." },
+                    { q: "Jelaskan apa yang dimaksud dengan Artefak Komputasional dan berikan 2 contohnya!", expected: "Artefak Komputasional adalah hasil karya nyata yang dihasilkan dari proses berpikir komputasional dan pemanfaatan sistem komputasi (bukan sekadar menyalin).\nContoh: Program aplikasi/game sederhana, laporan digital, atau poster/infografis." },
+                    { q: "Apa yang dimaksud dengan pembelajaran 'Unplugged' dalam Informatika?", expected: "Pembelajaran 'Unplugged' adalah proses belajar konsep-konsep ilmu komputer/informatika yang dilakukan secara fisik tanpa menggunakan perangkat komputer, misalnya menggunakan permainan kartu, bermain peran, atau kertas kerja." },
+                    { q: "Sebutkan 4 dari 8 elemen yang dipelajari dalam mata pelajaran Informatika!", expected: "(Sebutkan 4 di antara ini): Berpikir Komputasional (BK), Teknologi Informasi & Komunikasi (TIK), Sistem Komputer (SK), Jaringan Komputer & Internet (JKI), Analisis Data (AD), Algoritma Pemrograman (AP), Dampak Sosial Informatika (DSI), Praktik Lintas Bidang (PLB)." },
+                    { q: "Mengapa kemampuan melakukan 'Refleksi' penting setelah melakukan aktivitas pembelajaran?", expected: "Refleksi penting untuk mengendapkan materi di otak, memaknai apa yang telah dipelajari, serta mengoneksikannya dengan pengalaman di dunia nyata agar pengetahuan tersebut berguna untuk menyelesaikan masalah sehari-hari." }
+                ]
+            },
+            {
+                id: "bab2",
+                title: "Bab 2: Berpikir Komputasional",
+                summary: `
+                    <div class="prose max-w-none">
+                        <h3 class="text-xl font-bold text-blue-800 mb-3 border-b pb-2">A. Fungsi dan Algoritma</h3>
+                        <p class="mb-4 text-gray-700"><strong>Fungsi</strong> dalam berpikir komputasional digunakan untuk memecah masalah besar menjadi sub-masalah kecil yang lebih mudah dikelola. <strong>Algoritma</strong> adalah urutan langkah logis dan sistematis untuk menyelesaikan suatu masalah.</p>
+                        
+                        <h3 class="text-xl font-bold text-blue-800 mb-3 border-b pb-2 mt-6">B. Himpunan dan Sistem Bilangan</h3>
+                        <p class="mb-4 text-gray-700"><strong>Himpunan:</strong> Kumpulan objek/elemen yang terdefinisi dengan jelas.<br>
+                        <strong>Sistem Bilangan:</strong>
+                        <ul class="list-disc ml-6 mb-4 text-gray-700 space-y-1">
+                            <li><strong>Desimal:</strong> Basis 10 (0,1,2,3,4,5,6,7,8,9).</li>
+                            <li><strong>Biner:</strong> Basis 2 (0 dan 1). Komputer bekerja menggunakan sistem biner ini (Nyala=1, Mati=0).</li>
+                            <li><strong>Oktal:</strong> Basis 8 (0,1,2,3,4,5,6,7).</li>
+                            <li><strong>Heksadesimal:</strong> Basis 16 (0-9, lalu A, B, C, D, E, F).</li>
+                        </ul>
+                        Konversi bilangan adalah proses mengubah dari satu basis ke basis lain (contoh: membagi bilangan desimal dengan 2 untuk mendapat biner).</p>
+
+                        <h3 class="text-xl font-bold text-blue-800 mb-3 border-b pb-2 mt-6">C. Struktur Data</h3>
+                        <p class="mb-4 text-gray-700">Struktur data adalah cara menyimpan dan mengatur data di komputer.<br>
+                        <strong>Stack (Tumpukan):</strong> Prinsipnya adalah LIFO (<em>Last In First Out</em>) - data yang terakhir dimasukkan akan keluar pertama kali. Contoh: tumpukan piring atau fitur 'Undo' di komputer.<br>
+                        <strong>Queue (Antrean):</strong> Prinsipnya FIFO (<em>First In First Out</em>) - data pertama yang masuk akan keluar pertama. Contoh: antrean orang di kasir.</p>
+                    </div>
+                `,
+                practice: [
+                    { q: "Sistem bilangan biner yang digunakan oleh sistem komputer terdiri dari angka...", options: ["1 dan 2", "0 dan 1", "0 sampai 9", "1 sampai 10"], answer: 1 },
+                    { q: "Prinsip kerja struktur data Stack (Tumpukan) adalah...", options: ["FIFO (First In First Out)", "FILO (First In Last Out)", "LIFO (Last In First Out)", "LILO (Last In Last Out)"], answer: 2 },
+                    { q: "Berapakah nilai desimal dari bilangan biner 1010?", options: ["8", "10", "12", "14"], answer: 1 },
+                    { q: "Urutan langkah-langkah sistematis dan logis untuk menyelesaikan sebuah masalah disebut...", options: ["Fungsi", "Himpunan", "Struktur Data", "Algoritma"], answer: 3 },
+                    { q: "Sistem bilangan yang menggunakan basis 8 disebut...", options: ["Biner", "Desimal", "Oktal", "Heksadesimal"], answer: 2 },
+                    { q: "Dalam heksadesimal, angka 10 direpresentasikan dengan huruf...", options: ["A", "B", "C", "F"], answer: 0 },
+                    { q: "Kumpulan objek yang terdefinisi dengan jelas batasannya disebut...", options: ["Himpunan", "Algoritma", "Stack", "Queue"], answer: 0 },
+                    { q: "Fitur 'Undo' pada aplikasi pengolah kata merupakan penerapan dari struktur data...", options: ["Queue", "Tree", "Array", "Stack"], answer: 3 },
+                    { q: "Memecah masalah perhitungan pajak yang rumit menjadi beberapa perhitungan kecil disebut penggunaan konsep...", options: ["Dekomposisi/Fungsi", "Abstraksi", "Pengenalan Pola", "Algoritma"], answer: 0 },
+                    { q: "Konversi bilangan desimal 13 menjadi biner adalah...", options: ["1101", "1011", "1110", "1001"], answer: 0 }
+                ],
+                examPG: [
+                    { q: "Sistem bilangan heksadesimal memiliki basis...", options: ["2", "8", "10", "16"], answer: 3 },
+                    { q: "Tumpukan piring kotor di restoran cocok dimodelkan dengan struktur data...", options: ["Queue", "Stack", "List", "Tree"], answer: 1 },
+                    { q: "Antrean orang membeli tiket di bioskop dimodelkan dengan prinsip...", options: ["LIFO", "FIFO", "LILO", "GIGO"], answer: 1 },
+                    { q: "Jika kita membagi bilangan desimal dengan 2 terus-menerus dan menuliskan sisa baginya, kita sedang mengkonversinya ke bilangan...", options: ["Oktal", "Heksadesimal", "Biner", "Pecahan"], answer: 2 },
+                    { q: "Pada himpunan, diagram yang sering digunakan untuk memvisualisasikan irisan himpunan disebut Diagram...", options: ["Venn", "Batang", "Garis", "Alir"], answer: 0 },
+                    { q: "Konversi nilai biner 111 ke desimal adalah...", options: ["3", "5", "7", "9"], answer: 2 },
+                    { q: "Dalam heksadesimal, huruf F mewakili nilai desimal...", options: ["12", "14", "15", "16"], answer: 2 },
+                    { q: "Pemecahan masalah dengan mengabaikan detail yang tidak penting disebut dengan proses...", options: ["Abstraksi", "Fungsi", "Algoritma", "Dekomposisi"], answer: 0 },
+                    { q: "Berpikir komputasional fokus pada metode penyelesaian masalah yang...", options: ["Panjang dan rumit", "Efektif, Efisien, dan Optimal", "Membutuhkan banyak biaya", "Hanya bisa diselesaikan robot"], answer: 1 },
+                    { q: "Kumpulan instruksi yang berulang-ulang hingga kondisi tertentu tercapai di dalam algoritma disebut...", options: ["Percabangan", "Fungsi", "Perulangan (Loop)", "Himpunan"], answer: 2 }
+                ],
+                examEssay: [
+                    { q: "Jelaskan apa yang dimaksud dengan Sistem Bilangan Biner dan mengapa komputer menggunakannya!", expected: "Sistem bilangan biner adalah sistem bilangan berbasis 2, yang hanya terdiri dari angka 0 dan 1. Komputer menggunakannya karena komponen elektronik dasar komputer (transistor) bekerja seperti saklar yang memiliki dua status: On (1/ada arus) dan Off (0/tidak ada arus)." },
+                    { q: "Jelaskan perbedaan prinsip antara struktur data Stack dan Queue, beserta contohnya di kehidupan nyata!", expected: "Stack menggunakan prinsip LIFO (Last In First Out) di mana yang masuk terakhir keluar pertama. Contoh: Tumpukan piring.\nQueue menggunakan prinsip FIFO (First In First Out) di mana yang masuk pertama keluar pertama. Contoh: Antrean orang di kasir." },
+                    { q: "Konversikan bilangan desimal 25 menjadi bilangan biner. Tuliskan langkah perhitungannya!", expected: "25 / 2 = 12 sisa 1\n12 / 2 = 6 sisa 0\n6 / 2 = 3 sisa 0\n3 / 2 = 1 sisa 1\n1 / 2 = 0 sisa 1\nDibaca dari bawah: 11001" },
+                    { q: "Apa definisi dari Algoritma?", expected: "Algoritma adalah urutan langkah-langkah logis, sistematis, dan terstruktur yang disusun untuk memecahkan suatu masalah atau mencapai tujuan tertentu." },
+                    { q: "Jelaskan apa itu Himpunan dan berikan satu contoh himpunan!", expected: "Himpunan adalah sekumpulan objek atau elemen yang terdefinisi dengan batasan yang jelas.\nContoh: Himpunan siswa kelas 8 SMP yang memakai kacamata." }
+                ]
+            },
+            {
+                id: "bab3",
+                title: "Bab 3: Teknologi Informasi & Komunikasi",
+                summary: `<div class="prose max-w-none"><h3 class="text-xl font-bold text-blue-800">A. Aplikasi Perkantoran</h3><p>Mempelajari integrasi konten antara pengolah kata (Word), pengolah angka (Excel), dan presentasi (PowerPoint).</p><h3 class="text-xl font-bold text-blue-800 mt-4">B. Laboratorium Maya</h3><p>Memanfaatkan simulasi di internet (seperti PhET) untuk praktik sains.</p></div>`,
+                practice: [
+                    { q: "Aplikasi yang digunakan untuk membuat dokumen teks laporan adalah...", options: ["Pengolah Angka", "Pengolah Kata", "Browser", "Game"], answer: 1 },
+                    { q: "Shortcut untuk menyalin teks (Copy) adalah...", options: ["Ctrl+C", "Ctrl+V", "Ctrl+X", "Ctrl+Z"], answer: 0 },
+                    { q: "Fitur untuk menyisipkan grafik dari Excel ke Word disebut...", options: ["Mail Merge", "Object Integration / Copy Paste", "Hyperlink", "Macros"], answer: 1 },
+                    { q: "Situs yang menyediakan simulasi praktikum sains secara digital disebut...", options: ["Toko Online", "Sosial Media", "Laboratorium Maya", "Search Engine"], answer: 2 },
+                    { q: "Ekstensi file untuk dokumen pengolah angka (Excel) adalah...", options: [".docx", ".pptx", ".xlsx", ".html"], answer: 2 },
+                    { q: "Membaca teks di layar digital memerlukan teknik tertentu yang disebut...", options: ["Scanning & Skimming", "Menghafal", "Mewarnai", "Mendengar"], answer: 0 },
+                    { q: "Cut berfungsi untuk...", options: ["Menyalin tanpa menghapus", "Memindahkan data (menghapus yang asli)", "Menyimpan file", "Membatalkan aksi"], answer: 1 },
+                    { q: "Untuk membatalkan perintah terakhir digunakan fitur...", options: ["Redo", "Undo", "Paste", "Find"], answer: 1 },
+                    { q: "Aplikasi presentasi yang populer adalah...", options: ["Microsoft PowerPoint", "Microsoft Excel", "Adobe Photoshop", "Notepad"], answer: 0 },
+                    { q: "Manfaat laboratorium maya kecuali...", options: ["Aman dari zat kimia bahaya", "Hemat biaya alat", "Bisa dicoba berkali-kali", "Membuat tubuh jadi atletis"], answer: 3 }
+                ],
+                examPG: [
+                    { q: "Perintah Ctrl+V digunakan untuk...", options: ["Copy", "Cut", "Paste", "Print"], answer: 2 },
+                    { q: "Contoh situs laboratorium maya adalah...", options: ["Facebook", "PhET Interactive Simulations", "Google Maps", "Wikipedia"], answer: 1 },
+                    { q: "Integrasi data antara Excel dan Word sangat berguna saat membuat...", options: ["Laporan keuangan dengan grafik", "Desain poster", "Video animasi", "Sistem operasi"], answer: 0 },
+                    { q: "Mail Merge pada aplikasi perkantoran digunakan untuk...", options: ["Menggabungkan surat masal", "Menggabungkan video", "Membuat email palsu", "Bermain game"], answer: 0 },
+                    { q: "Fungsi utama aplikasi Spreadsheet adalah...", options: ["Mengedit foto", "Membuat presentasi", "Mengolah data numerik/angka", "Mengetik novel"], answer: 2 },
+                    { q: "Membaca digital (Digital Reading) sering kali membuat mata cepat lelah karena...", options: ["Kertas terlalu tebal", "Radiasi cahaya layar", "Tinta yang buram", "Buku terlalu berat"], answer: 1 },
+                    { q: "Ekstensi file presentasi standar adalah...", options: [".docx", ".xlsx", ".pptx", ".txt"], answer: 2 },
+                    { q: "Snipping Tool berguna untuk...", options: ["Menggunting kertas", "Mengambil screenshot di layar", "Memotong video", "Menghapus file"], answer: 1 },
+                    { q: "Jika teks di Word diubah, lalu tabel Excel yang disisipkan juga ikut berubah secara otomatis, metode yang digunakan adalah...", options: ["Paste Special (Link Object)", "Paste as Picture", "Print Screen", "Copy Only"], answer: 0 },
+                    { q: "Laboratorium maya sangat penting digunakan terutama saat...", options: ["Ujian olahraga", "Sekolah tutup / Pembelajaran Jarak Jauh", "Belajar memasak", "Istirahat siang"], answer: 1 }
+                ],
+                examEssay: [
+                    { q: "Apa yang dimaksud dengan Object Integration pada aplikasi perkantoran?", expected: "Proses menggabungkan atau menyisipkan data/objek dari satu aplikasi (misal grafik Excel) ke dalam dokumen di aplikasi lain (misal dokumen Word) sehingga menjadi satu kesatuan laporan." },
+                    { q: "Jelaskan 2 manfaat Laboratorium Maya!", expected: "1. Aman dari risiko kecelakaan praktikum kimia/fisika.\n2. Hemat biaya karena tidak perlu membeli alat/bahan nyata.\n3. Dapat diakses kapan saja dan diulang berkali-kali." },
+                    { q: "Sebutkan perbedaan fitur Copy dan Cut!", expected: "Copy: Menyalin objek tanpa menghapus objek aslinya.\nCut: Memindahkan objek (memotong/menghapus dari tempat asalnya untuk dipindah ke tempat baru)." },
+                    { q: "Mengapa teknik membaca teks digital berbeda dengan teks cetak?", expected: "Karena layar memancarkan cahaya yang membuat mata cepat lelah, ada banyak distraksi (notifikasi/link), sehingga pembaca digital lebih sering menggunakan teknik skimming (membaca cepat) untuk mencari poin penting." },
+                    { q: "Sebutkan 3 jenis perangkat lunak aplikasi perkantoran yang paling sering digunakan!", expected: "1. Aplikasi Pengolah Kata (contoh: MS Word)\n2. Aplikasi Pengolah Angka (contoh: MS Excel)\n3. Aplikasi Pembuat Presentasi (contoh: MS PowerPoint)" }
+                ]
+            },
+            {
+                id: "bab4",
+                title: "Bab 4: Sistem Komputer",
+                summary: `<div class="prose max-w-none"><h3 class="text-xl font-bold text-blue-800">Komponen Sistem Komputer</h3><p>Hardware, Software, dan CPU. Termasuk pemahaman tentang Gerbang Logika (Logic Gates) dan pengalamatan memori heksadesimal.</p></div>`,
+                practice: [
+                    { q: "Perangkat keras komputer disebut juga...", options: ["Software", "Hardware", "Brainware", "Malware"], answer: 1 },
+                    { q: "Otak dari sebuah komputer adalah...", options: ["Monitor", "Mouse", "CPU (Processor)", "Keyboard"], answer: 2 },
+                    { q: "Windows, Linux, dan MacOS adalah contoh dari...", options: ["Sistem Operasi", "Hardware", "Aplikasi Perkantoran", "Game"], answer: 0 },
+                    { q: "Sistem pengalamatan memori komputer umumnya menggunakan basis bilangan...", options: ["Biner", "Desimal", "Heksadesimal", "Oktal"], answer: 2 },
+                    { q: "Gerbang logika yang bernilai BENAR (1) jika KEDUA input bernilai BENAR (1) adalah...", options: ["OR", "NOT", "AND", "XOR"], answer: 2 },
+                    { q: "RAM (Random Access Memory) bersifat volatile, artinya...", options: ["Menyimpan data permanen", "Data hilang jika listrik mati", "Bisa dicuci", "Kapasitas tidak terbatas"], answer: 1 },
+                    { q: "Harddisk atau SSD termasuk dalam perangkat...", options: ["Input", "Output", "Storage (Penyimpanan)", "Processing"], answer: 2 },
+                    { q: "Gerbang logika NOT berfungsi untuk...", options: ["Menjumlahkan", "Membalikkan nilai input (Inverter)", "Mengalikan", "Menyimpan memori"], answer: 1 },
+                    { q: "Pengguna komputer (manusia) disebut sebagai...", options: ["Hardware", "Software", "Brainware", "Spyware"], answer: 2 },
+                    { q: "Komponen yang menghubungkan seluruh perangkat keras di dalam CPU adalah...", options: ["VGA Card", "Motherboard", "Power Supply", "Kipas"], answer: 1 }
+                ],
+                examPG: [
+                    { q: "Sistem operasi bertugas untuk...", options: ["Membuat laporan", "Menjembatani hardware dan software aplikasi", "Mengedit foto", "Menghancurkan virus"], answer: 1 },
+                    { q: "Gerbang logika OR akan menghasilkan output BENAR (1) jika...", options: ["Kedua input SALAH (0)", "Minimal salah satu input BENAR (1)", "Input tidak ada", "Listrik mati"], answer: 1 },
+                    { q: "Perangkat yang berfungsi memasukkan data ke komputer disebut...", options: ["Output device", "Input device", "Storage device", "Processor"], answer: 1 },
+                    { q: "Printer dan monitor termasuk dalam kelompok perangkat...", options: ["Input", "Output", "Storage", "Proses"], answer: 1 },
+                    { q: "Pengalamatan memori dengan bilangan Heksadesimal menggunakan simbol 0-9 dan...", options: ["X,Y,Z", "A,B,C,D,E,F", "G,H,I", "Alfa,Beta"], answer: 1 },
+                    { q: "Bagian CPU yang melakukan perhitungan aritmatika dan logika adalah...", options: ["Control Unit", "ALU (Arithmetic Logic Unit)", "Register", "Bus"], answer: 1 },
+                    { q: "Perangkat lunak (software) secara umum terbagi menjadi aplikasi dan...", options: ["Hardware", "Sistem Operasi", "Keyboard", "Memory"], answer: 1 },
+                    { q: "Booting adalah...", options: ["Mematikan komputer", "Menyalakan komputer dan memuat OS", "Mengetik naskah", "Menginstal game"], answer: 1 },
+                    { q: "Kecepatan sebuah Processor (CPU) biasanya diukur dalam satuan...", options: ["Kilogram", "Meter/detik", "Hertz (GHz)", "Celcius"], answer: 2 },
+                    { q: "Gerbang dasar penyusun sirkuit terpadu (IC) pada komputer adalah...", options: ["Gerbang Logika", "Gerbang Tol", "Gerbang Besi", "Gateway Jaringan"], answer: 0 }
+                ],
+                examEssay: [
+                    { q: "Jelaskan pengertian Hardware, Software, dan Brainware!", expected: "Hardware: Perangkat keras komputer yang fisiknya bisa disentuh.\nSoftware: Perangkat lunak / program yang berisi instruksi untuk komputer.\nBrainware: Pengguna / manusia yang mengoperasikan komputer." },
+                    { q: "Jelaskan fungsi dari Sistem Operasi!", expected: "Sistem operasi berfungsi untuk mengelola seluruh perangkat keras, mengatur memori, menjalankan aplikasi, dan menjembatani interaksi antara pengguna (user) dengan perangkat keras komputer." },
+                    { q: "Gambarkan atau jelaskan tabel kebenaran untuk gerbang logika AND!", expected: "Input A | Input B | Output (AND)\n0 | 0 | 0\n0 | 1 | 0\n1 | 0 | 0\n1 | 1 | 1\n(Hanya bernilai 1 jika kedua input bernilai 1)." },
+                    { q: "Mengapa komputer menggunakan bilangan Heksadesimal untuk pengalamatan memori?", expected: "Karena heksadesimal (basis 16) lebih padat dan ringkas dalam merepresentasikan bilangan biner yang sangat panjang, sehingga lebih mudah dibaca dan dikelola oleh teknisi atau programmer." },
+                    { q: "Sebutkan 3 contoh perangkat Output pada komputer!", expected: "1. Monitor (menampilkan gambar)\n2. Printer (mencetak dokumen)\n3. Speaker (mengeluarkan suara)" }
+                ]
+            },
+            {
+                id: "bab5",
+                title: "Bab 5: Jaringan Komputer & Internet",
+                summary: `<div class="prose max-w-none"><h3 class="text-xl font-bold text-blue-800">Jaringan dan Internet</h3><p>Memahami konsep Jaringan Lokal (LAN), Internet, Konfigurasi jaringan, Routing, Komunikasi data pada Ponsel, dan Keamanan berinternet (menghindari Phishing).</p></div>`,
+                practice: [
+                    { q: "Jaringan komputer dalam area yang sempit seperti gedung sekolah disebut...", options: ["WAN", "LAN", "MAN", "Internet"], answer: 1 },
+                    { q: "Jaringan komputer global yang menghubungkan seluruh dunia adalah...", options: ["Intranet", "Internet", "LAN", "PAN"], answer: 1 },
+                    { q: "Proses menentukan jalur terbaik bagi paket data dari sumber ke tujuan disebut...", options: ["Browsing", "Routing", "Hacking", "Phishing"], answer: 1 },
+                    { q: "Penipuan online dengan memancing korban menggunakan situs palsu disebut...", options: ["Spamming", "Phishing", "Routing", "Gaming"], answer: 1 },
+                    { q: "Komunikasi data nirkabel pada ponsel umumnya menggunakan teknologi...", options: ["Kabel fiber", "Sinyal radio seluler", "Kabel UTP", "Bluetooth jarak jauh"], answer: 1 },
+                    { q: "Untuk menghubungkan komputer ke jaringan lokal dibutuhkan perangkat...", options: ["Monitor", "Switch/Hub", "Keyboard", "VGA"], answer: 1 },
+                    { q: "Alamat unik yang dimiliki setiap perangkat yang terhubung ke jaringan internet disebut...", options: ["MAC Address", "IP Address", "Alamat Rumah", "URL"], answer: 1 },
+                    { q: "Protokol keamanan web yang memastikan data dienkripsi ditandai dengan...", options: ["http://", "https://", "ftp://", "www"], answer: 1 },
+                    { q: "Berbagi koneksi internet dari ponsel ke perangkat lain (Tethering) mengubah ponsel menjadi sebuah...", options: ["Server", "Modem/Router WiFi", "Switch", "Flashdisk"], answer: 1 },
+                    { q: "Tindakan pengamanan saat menggunakan WiFi publik adalah...", options: ["Login m-banking tanpa VPN", "Membagikan password", "Menghindari transaksi finansial sensitif", "Mengunduh file tidak jelas"], answer: 2 }
+                ],
+                examPG: [
+                    { q: "Topologi jaringan di mana semua komputer terhubung ke satu titik pusat (switch) disebut...", options: ["Star (Bintang)", "Ring (Cincin)", "Bus", "Mesh"], answer: 0 },
+                    { q: "Perangkat yang mengubah sinyal digital menjadi sinyal analog dan sebaliknya disebut...", options: ["Router", "Modem", "Switch", "Kabel"], answer: 1 },
+                    { q: "ISP singkatan dari...", options: ["Internet Server Protocol", "Internet Service Provider", "Internal Security Program", "International Standard Policy"], answer: 1 },
+                    { q: "Sinyal ponsel di tempat terpencil sering lemah karena...", options: ["Baterai habis", "Jauh dari BTS (Base Transceiver Station)", "Ponsel rusak", "Cuaca dingin"], answer: 1 },
+                    { q: "URL (Uniform Resource Locator) adalah...", options: ["Nama router", "Alamat fisik komputer", "Alamat situs web di internet", "Nama pemilik web"], answer: 2 },
+                    { q: "Setting keamanan pada browser berguna untuk...", options: ["Mempercepat koneksi internet", "Melindungi dari pelacak, malware, dan situs berbahaya", "Menghemat baterai laptop", "Mengubah tampilan website"], answer: 1 },
+                    { q: "Metode komunikasi data pada ponsel generasi ke-4 disebut...", options: ["2G", "3G", "4G / LTE", "5G"], answer: 2 },
+                    { q: "Paket data dalam jaringan dikirim dan diatur urutannya menggunakan aturan standar yang disebut...", options: ["Protokol (TCP/IP)", "Kabel LAN", "Sistem Operasi", "Algoritma"], answer: 0 },
+                    { q: "Situs web phishing biasanya memiliki ciri...", options: ["URL yang agak berbeda dari aslinya (misal: faceb00k.com)", "Memiliki sertifikat keamanan resmi", "Alamat fisik perusahaan jelas", "Tidak pernah meminta password"], answer: 0 },
+                    { q: "Perangkat yang menghubungkan dua jaringan yang berbeda adalah...", options: ["Hub", "Router", "VGA", "Processor"], answer: 1 }
+                ],
+                examEssay: [
+                    { q: "Jelaskan perbedaan antara LAN (Local Area Network) dan Internet!", expected: "LAN adalah jaringan komputer lokal dalam area kecil (seperti rumah atau sekolah) yang tidak harus terhubung ke dunia luar. Internet adalah jaringan komputer global dan masif yang menghubungkan berbagai LAN dan jaringan lain di seluruh dunia." },
+                    { q: "Apa yang dimaksud dengan proses Routing?", expected: "Routing adalah proses memilih dan menentukan jalur terbaik yang harus dilalui oleh paket data di dalam sebuah jaringan agar dapat sampai dari alamat pengirim ke alamat tujuan dengan cepat dan efisien." },
+                    { q: "Jelaskan apa itu Web Phishing dan bagaimana cara menghindarinya!", expected: "Phishing adalah kejahatan siber di mana penipu membuat situs web palsu yang menyerupai situs asli untuk mencuri data pribadi (password, kartu kredit). Cara menghindari: Cek URL dengan teliti, jangan klik link dari email mencurigakan, dan pastikan situs menggunakan HTTPS." },
+                    { q: "Sebutkan 2 faktor yang mempengaruhi kekuatan sinyal ponsel!", expected: "1. Jarak antara ponsel dengan tower BTS terdekat.\n2. Hambatan fisik seperti dinding tebal, gedung tinggi, atau kondisi geografis (pegunungan/hutan)." },
+                    { q: "Mengapa penting mengatur 'Setting Keamanan' pada Browser internet Anda?", expected: "Untuk mencegah situs web berbahaya mengunduh virus/malware ke komputer, memblokir iklan jahat (pop-up), dan melindungi privasi data dari pelacak (tracker) di internet." }
+                ]
+            },
+            {
+                id: "bab6",
+                title: "Bab 6: Analisis Data",
+                summary: `<div class="prose max-w-none"><h3 class="text-xl font-bold text-blue-800">Analisis Data menggunakan Aplikasi Spreadsheet</h3><p>Mempelajari teknik Pencarian Data (VLOOKUP), Visualisasi Data (Chart), Peringkasan Data (SUMIFS, COUNTIFS, Pivot Table), dan Pengelolaan sekumpulan data.</p></div>`,
+                practice: [
+                    { q: "Fungsi untuk mencari data pada tabel secara vertikal di Spreadsheet adalah...", options: ["HLOOKUP", "VLOOKUP", "SUM", "AVERAGE"], answer: 1 },
+                    { q: "Fungsi SUM digunakan untuk...", options: ["Mencari rata-rata", "Menjumlahkan angka", "Mencari nilai tertinggi", "Menghitung jumlah sel"], answer: 1 },
+                    { q: "Visualisasi data menggunakan grafik batang disebut...", options: ["Pie Chart", "Line Chart", "Bar/Column Chart", "Area Chart"], answer: 2 },
+                    { q: "Fitur untuk meringkas, mengelompokkan, dan menganalisis data dalam jumlah besar dengan cepat adalah...", options: ["VLOOKUP", "Pivot Table", "Mail Merge", "Word Art"], answer: 1 },
+                    { q: "Fungsi COUNTIFS berguna untuk...", options: ["Menjumlahkan dengan syarat", "Menghitung banyaknya sel yang memenuhi beberapa syarat", "Mencari data ke tabel lain", "Membuat grafik"], answer: 1 },
+                    { q: "Untuk menunjukkan persentase proporsi bagian dari keseluruhan, grafik yang tepat adalah...", options: ["Pie Chart (Lingkaran)", "Line Chart (Garis)", "Bar Chart", "Scatter"], answer: 0 },
+                    { q: "Fungsi SUMIFS berguna untuk...", options: ["Menjumlahkan angka berdasarkan beberapa kriteria tertentu", "Mencari nilai teks", "Membuat Pivot Table", "Menghitung rata-rata"], answer: 0 },
+                    { q: "Simbol yang digunakan untuk mengunci referensi sel (Absolute Reference) pada Excel adalah...", options: ["#", "@", "$", "&"], answer: 2 },
+                    { q: "Filter data digunakan untuk...", options: ["Menghapus data permanen", "Menyembunyikan baris data yang tidak memenuhi syarat sementara", "Mewarnai tabel", "Menambah kolom"], answer: 1 },
+                    { q: "Fungsi AVERAGE digunakan untuk...", options: ["Menjumlah", "Mengalikan", "Mencari rata-rata", "Mencari nilai minimal"], answer: 2 }
+                ],
+                examPG: [
+                    { q: "Argumen pertama dalam fungsi VLOOKUP(lookup_value, table_array, ...) adalah...", options: ["Tabel pencarian", "Nilai yang ingin dicari (kunci pencarian)", "Nomor kolom hasil", "Syarat benar atau salah"], answer: 1 },
+                    { q: "Fungsi HLOOKUP mencari data secara...", options: ["Vertikal", "Horizontal (Mendatar)", "Diagonal", "Acak"], answer: 1 },
+                    { q: "Keuntungan utama menggunakan Pivot Table adalah...", options: ["Grafiknya sangat 3 Dimensi", "Dapat membuat ringkasan laporan kompleks dalam hitungan detik tanpa rumus panjang", "Bisa digunakan untuk mengedit foto", "Mengetik laporan panjang"], answer: 1 },
+                    { q: "Grafik Garis (Line Chart) sangat cocok digunakan untuk menampilkan...", options: ["Persentase pemilih", "Perkembangan data dari waktu ke waktu (tren)", "Nama siswa", "Perbandingan dua benda tetap"], answer: 1 },
+                    { q: "Fungsi MAX digunakan untuk mencari...", options: ["Nilai terbanyak", "Nilai terbesar/tertinggi", "Nilai terendah", "Rata-rata"], answer: 1 },
+                    { q: "Cell $A$1 berarti...", options: ["Kolom A absolut, Baris 1 absolut", "Baris A absolut", "Hanya kolom yang absolut", "Referensi relatif"], answer: 0 },
+                    { q: "Untuk mengurutkan data dari Z ke A (besar ke kecil) digunakan fitur...", options: ["Filter", "Sort Descending", "Sort Ascending", "Find"], answer: 1 },
+                    { q: "Fungsi COUNT digunakan untuk menghitung banyaknya sel yang berisi...", options: ["Teks saja", "Angka (Numerik)", "Kosong", "Error"], answer: 1 },
+                    { q: "Visualisasi data bertujuan untuk...", options: ["Mempersulit pembaca", "Menyembunyikan informasi", "Membuat data lebih mudah dipahami dan dianalisis", "Menghabiskan tinta printer"], answer: 2 },
+                    { q: "Bagian Excel yang berisi baris dan kolom kotak-kotak untuk memasukkan data disebut...", options: ["Document", "Slide", "Worksheet / Lembar Kerja", "Form"], answer: 2 }
+                ],
+                examEssay: [
+                    { q: "Jelaskan kegunaan dari fungsi VLOOKUP dan tuliskan format dasar rumusnya!", expected: "VLOOKUP berguna untuk mencari sebuah nilai tertentu di kolom pertama sebuah tabel, dan mengembalikan nilai dari baris yang sama di kolom yang berbeda.\nFormat: =VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup])" },
+                    { q: "Apa perbedaan antara fungsi COUNTIFS dan SUMIFS?", expected: "COUNTIFS digunakan untuk menghitung BANYAKNYA baris/sel data yang memenuhi beberapa kriteria/syarat tertentu. \nSUMIFS digunakan untuk MENJUMLAHKAN nilai angka pada suatu rentang sel yang memenuhi beberapa kriteria/syarat tertentu." },
+                    { q: "Sebutkan 3 jenis grafik (Chart) yang sering digunakan dan kapan waktu yang tepat menggunakannya!", expected: "1. Bar/Column Chart: Untuk membandingkan nilai antar kategori.\n2. Line Chart: Untuk menunjukkan tren perubahan data seiring waktu.\n3. Pie Chart: Untuk menunjukkan proporsi (persentase) bagian dari keseluruhan." },
+                    { q: "Jelaskan apa itu Pivot Table dan apa keunggulannya!", expected: "Pivot Table adalah fitur pengolah angka untuk merangkum, mengelompokkan, dan menganalisis kumpulan data besar secara interaktif.\nKeunggulannya: Sangat cepat menghasilkan laporan ringkasan tanpa perlu menulis rumus manual." },
+                    { q: "Mengapa Data Visualisasi (pembuatan grafik/chart) sangat penting dalam Analisis Data?", expected: "Karena otak manusia lebih mudah dan cepat memproses informasi visual (gambar/grafik) daripada membaca deretan angka mentah pada tabel yang panjang, sehingga kesimpulan dan tren lebih cepat diambil." }
+                ]
+            },
+            {
+                id: "bab7",
+                title: "Bab 7: Algoritma Pemrograman",
+                summary: `<div class="prose max-w-none"><h3 class="text-xl font-bold text-blue-800">Pemrograman Visual dan Prosedural</h3><p>Mempelajari konsep pemrograman menggunakan platform blok visual (Scratch, Blockly Games) serta mengenal konsep dasar pemrograman prosedural (Variabel, Percabangan, Pengulangan), dan implementasi pada robot simulasi (Ozobot).</p></div>`,
+                practice: [
+                    { q: "Blok di Scratch yang digunakan untuk mengulang perintah beberapa kali disebut blok...", options: ["Motion", "Control (Repeat/Loop)", "Looks", "Sensing"], answer: 1 },
+                    { q: "Variabel dalam pemrograman berfungsi sebagai...", options: ["Robot", "Gambar latar", "Wadah/Tempat untuk menyimpan data sementara", "Suara musik"], answer: 2 },
+                    { q: "Struktur logika 'Jika... Maka...' (If... Then...) merupakan contoh dari instruksi...", options: ["Pengulangan", "Percabangan", "Penjumlahan", "Tampilan"], answer: 1 },
+                    { q: "Platform belajar pemrograman menggunakan blok visual (puzzle) dari Google disebut...", options: ["Scratch", "Python", "Blockly Games", "C++"], answer: 2 },
+                    { q: "Karakter atau objek yang kita program dalam aplikasi Scratch disebut...", options: ["Stage", "Sprite", "Backdrop", "Script"], answer: 1 },
+                    { q: "Blok 'Custom Block' di Scratch berfungsi seperti konsep...", options: ["Algoritma", "Fungsi/Prosedur", "Himpunan", "Variabel"], answer: 1 },
+                    { q: "Dalam Blockly Maze, perintah 'Repeat until' digunakan untuk...", options: ["Belok kiri terus", "Maju satu langkah saja", "Mengulang instruksi terus-menerus sampai tujuan tercapai", "Berhenti"], answer: 2 },
+                    { q: "Proses mencari dan memperbaiki kesalahan dalam program disebut...", options: ["Coding", "Debugging", "Hacking", "Running"], answer: 1 },
+                    { q: "Robot mini yang dipelajari untuk mengikuti garis warna adalah...", options: ["Gundam", "Ozobot", "Transformers", "Arduino"], answer: 1 },
+                    { q: "Nilai dalam variabel 'Skor' akan bertambah 1 jika kita menggunakan perintah...", options: ["Set Skor to 1", "Change Skor by 1", "Hide Skor", "Show Skor"], answer: 1 }
+                ],
+                examPG: [
+                    { q: "Bahasa Pemrograman Prosedural menjalankan instruksi program secara...", options: ["Acak", "Berurutan dari atas ke bawah", "Mundur", "Bersamaan sekaligus"], answer: 1 },
+                    { q: "Blok 'If touching [warna merah] then' termasuk dalam elemen...", options: ["Operators", "Sensing dan Control", "Motion", "Sound"], answer: 1 },
+                    { q: "Latar belakang pada area kerja (panggung) Scratch disebut...", options: ["Sprite", "Stage / Backdrop", "Script", "Costume"], answer: 1 },
+                    { q: "Untuk menyimpan nilai nyawa (lives) karakter game, kita harus membuat sebuah...", options: ["Suara", "Gerakan", "Variabel", "Tombol"], answer: 2 },
+                    { q: "Perintah perulangan 'Forever' di Scratch digunakan agar...", options: ["Program langsung selesai", "Instruksi diulang tanpa henti selama program berjalan", "Karakter diam", "Karakter menghilang"], answer: 1 },
+                    { q: "Membuat 'Custom Block' atau fungsi membuat program kita menjadi lebih...", options: ["Rapi, terstruktur, dan tidak mengulang-ulang kode yang sama", "Panjang dan rumit", "Sulit dibaca", "Banyak bug"], answer: 0 },
+                    { q: "Di Blockly Music, untuk membuat nada yang diulang 4 kali, digunakan blok...", options: ["If - do", "Repeat 4 times - do", "Play note", "Set instrument"], answer: 1 },
+                    { q: "Kejadian yang memicu script Scratch untuk mulai berjalan (misal klik bendera hijau) disebut...", options: ["Event", "Control", "Sensing", "Motion"], answer: 0 },
+                    { q: "Sebuah program memeriksa apakah nilai siswa > 75. Jika ya, cetak 'Lulus', jika tidak, cetak 'Remedial'. Ini adalah implementasi...", options: ["Pengulangan bersyarat", "Percabangan If-Else", "Variabel absolut", "Fungsi matematika"], answer: 1 },
+                    { q: "Coding menggunakan blok puzzle (Scratch/Blockly) sangat bagus untuk pemula karena...", options: ["Sulit dimengerti", "Menghindari kesalahan mengetik sintaks, sehingga fokus pada logika", "Bisa meretas server", "Hanya ada di HP"], answer: 1 }
+                ],
+                examEssay: [
+                    { q: "Jelaskan pengertian dari Variabel dalam pemrograman dan berikan contoh kegunaannya di sebuah game!", expected: "Variabel adalah tempat/wadah penyimpan data di dalam memori komputer yang nilainya dapat berubah-ubah saat program berjalan.\nContoh di game: Menyimpan 'Skor' pemain atau jumlah 'Nyawa' (lives)." },
+                    { q: "Jelaskan perbedaan antara instruksi Percabangan (If-Then) dan Pengulangan (Loop)!", expected: "Percabangan (If-Then): Digunakan untuk mengambil keputusan, menjalankan perintah HANYA JIKA kondisi tertentu terpenuhi.\nPengulangan (Loop): Digunakan untuk menjalankan suatu blok perintah secara berulang-ulang, baik sebanyak jumlah tertentu atau sampai kondisi tertentu tercapai." },
+                    { q: "Apa yang dimaksud dengan Debugging dalam pembuatan program?", expected: "Debugging adalah proses mencari, menganalisis, dan memperbaiki kesalahan (bug) atau kelemahan logika di dalam kode program agar program dapat berjalan dengan benar sesuai harapan." },
+                    { q: "Sebutkan 3 jenis blok utama (kategori warna) yang ada di aplikasi Scratch dan fungsinya!", expected: "(Sebutkan 3 di antaranya):\n1. Motion (Biru): Mengatur gerakan karakter.\n2. Looks (Ungu): Mengatur tampilan/perkataan karakter.\n3. Events (Kuning): Pemicu mulainya program (contoh: saat bendera diklik).\n4. Control (Oranye): Mengatur logika perulangan dan percabangan.\n5. Variables (Oranye tua): Membuat dan mengatur variabel." },
+                    { q: "Apa keuntungan membuat Custom Block (Fungsi/Prosedur) dalam pemrograman visual?", expected: "1. Membuat kode lebih rapi dan ringkas.\n2. Menghindari penulisan blok kode yang sama berulang kali.\n3. Memudahkan mencari kesalahan (debugging).\n4. Memecah masalah rumit menjadi bagian kecil yang lebih mudah diselesaikan." }
+                ]
+            },
+            {
+                id: "bab8",
+                title: "Bab 8: Dampak Sosial Informatika",
+                summary: `<div class="prose max-w-none"><h3 class="text-xl font-bold text-blue-800">Bermedia Sosial dengan Cerdas</h3><p>Membahas tentang Media Sosial (klasifikasi dan dampaknya), cara mengkaji informasi secara kritis agar terhindar dari Hoaks, dan bahaya Cyberbullying (Perundungan Dunia Maya) serta penanganannya.</p></div>`,
+                practice: [
+                    { q: "Media sosial adalah platform digital yang memfasilitasi...", options: ["Belajar coding", "Berbagi konten dan interaksi sosial secara virtual", "Mencetak dokumen", "Merakit komputer"], answer: 1 },
+                    { q: "Dampak positif penggunaan media sosial adalah...", options: ["Mudah mendapatkan informasi dan relasi", "Mengurangi interaksi langsung", "Penyebaran hoaks", "Menghabiskan waktu"], answer: 0 },
+                    { q: "Informasi bohong yang dibuat seolah-olah benar untuk menipu disebut...", options: ["Fakta", "Berita", "Hoaks / Hoax", "Meme"], answer: 2 },
+                    { q: "Tindakan perundungan, penghinaan, atau ancaman yang dilakukan di dunia maya disebut...", options: ["Cybersecurity", "Cyberbullying", "Cyberspace", "Cybercafe"], answer: 1 },
+                    { q: "Langkah pertama jika menerima berita provokatif di grup chat adalah...", options: ["Langsung share ke grup lain", "Marah-marah", "Check and Recheck kebenaran berita tersebut", "Memblokir teman"], answer: 2 },
+                    { q: "Berikut adalah cara mencegah penyebaran hoaks, kecuali...", options: ["Cek sumber berita resmi", "Gunakan logika dan akal sehat", "Baca judulnya saja lalu sebarkan", "Cek keaslian foto dengan Google Image"], answer: 2 },
+                    { q: "Apa yang sebaiknya dilakukan jika teman menjadi korban cyberbullying?", options: ["Ikut mengejek", "Diam saja", "Memberi dukungan emosional dan melaporkan tindakan ke pihak berwenang (Guru/Orang Tua)", "Menertawakan"], answer: 2 },
+                    { q: "Untuk melindungi privasi di media sosial, kita harus...", options: ["Membagikan PIN ATM", "Memposting alamat rumah lengkap", "Mengatur privasi akun agar tidak semua informasi publik", "Menerima semua pertemanan dari orang asing"], answer: 2 },
+                    { q: "Wikipedia adalah contoh dari klasifikasi media sosial jenis...", options: ["Microblogging", "Social Networking", "Collaborative Projects", "Virtual Game World"], answer: 2 },
+                    { q: "Batas usia minimal secara umum untuk mendaftar akun media sosial adalah...", options: ["7 Tahun", "13 Tahun", "17 Tahun", "21 Tahun"], answer: 1 }
+                ],
+                examPG: [
+                    { q: "Dampak negatif dari penggunaan media sosial yang berlebihan adalah...", options: ["Menambah ilmu", "Mendapat banyak teman", "Kecanduan, gangguan tidur, dan kurang empati di dunia nyata", "Memperluas bisnis"], answer: 2 },
+                    { q: "Contoh platform Content Communities (komunitas berbagi konten video) adalah...", options: ["WhatsApp", "YouTube", "Microsoft Word", "Email"], answer: 1 },
+                    { q: "Istilah untuk mencari keaslian sebuah gambar/foto yang mencurigakan di internet adalah...", options: ["Reverse Image Search", "Video Editing", "Photo cropping", "Digital drawing"], answer: 0 },
+                    { q: "Meninggalkan komentar yang kasar dan menjatuhkan mental orang lain di postingannya adalah contoh dari...", options: ["Kebebasan berpendapat", "Cyberbullying", "Kritik membangun", "Lelucon"], answer: 1 },
+                    { q: "Sikap bernalar kritis (dimensi Profil Pelajar Pancasila) di media sosial dipraktikkan dengan cara...", options: ["Mempercayai semua video TikTok", "Menganalisis dan membandingkan informasi dengan sumber tepercaya sebelum percaya", "Membuat akun palsu", "Sering memposting status galau"], answer: 1 },
+                    { q: "Apa akibat hukum jika kita ikut menyebarkan hoaks atau ujaran kebencian di internet?", options: ["Dapat hadiah", "Terkenal", "Dapat dijerat UU ITE (Informasi dan Transaksi Elektronik)", "Akun diverifikasi centang biru"], answer: 2 },
+                    { q: "Identitas digital atau rekam jejak yang kita tinggalkan di internet disebut...", options: ["Digital Footprint (Jejak Digital)", "Digital Art", "Digital Marketing", "Cybercrime"], answer: 0 },
+                    { q: "Jika Anda menerima pesan ancaman (cyberbullying), hal pertama yang harus dilakukan secara teknis adalah...", options: ["Membalas dengan ancaman", "Menghapus aplikasi", "Screenshot pesan sebagai bukti lalu blokir pelaku", "Menutup akun"], answer: 2 },
+                    { q: "Ciri-ciri berita hoaks biasanya...", options: ["Menggunakan bahasa baku dan tenang", "Sumber dari website pemerintah", "Judul sangat provokatif, meminta untuk segera di-share, dan sumber anonim", "Sangat logis"], answer: 2 },
+                    { q: "Tujuan utama pembuat hoaks sering kali adalah untuk...", options: ["Mengedukasi masyarakat", "Memicu kepanikan, kebencian, atau mendapat keuntungan klik (clickbait)", "Mengisi waktu luang", "Memperindah internet"], answer: 1 }
+                ],
+                examEssay: [
+                    { q: "Sebutkan 3 dampak negatif jika seseorang kecanduan Media Sosial!", expected: "1. Menurunnya kualitas tidur dan kesehatan mental (mudah stres/insecure).\n2. Berkurangnya interaksi dan empati di dunia nyata (anti-sosial).\n3. Berkurangnya produktivitas dan prestasi akademik karena lupa waktu." },
+                    { q: "Jelaskan langkah-langkah Mengkaji Kritis Informasi agar terhindar dari penyebaran Berita Hoaks!", expected: "1. Jangan mudah terpancing judul provokatif.\n2. Periksa sumber dan validitas situs berita (apakah terpercaya?).\n3. Lakukan check and recheck liputan lain (cari di Google).\n4. Cek keaslian foto dengan Reverse Image Search.\n5. Gunakan logika dan akal sehat." },
+                    { q: "Apa yang dimaksud dengan Cyberbullying? Berikan 2 contoh bentuknya!", expected: "Cyberbullying adalah perundungan, ancaman, penghinaan, atau pelecehan yang dilakukan secara digital melalui internet/media sosial.\nContoh: 1. Mengirim pesan ancaman atau teror. 2. Menyebarkan foto memalukan teman untuk bahan ejekan." },
+                    { q: "Apa yang harus kamu lakukan jika kamu atau temanmu menjadi korban cyberbullying?", expected: "1. Jangan membalas dengan emosi (do not retaliate).\n2. Simpan bukti dengan Screenshot.\n3. Blokir akun pelaku.\n4. Segera ceritakan/laporkan kepada orang dewasa yang dipercaya (orang tua/guru/konselor sekolah)." },
+                    { q: "Jelaskan mengapa 'Jejak Digital' (Digital Footprint) sangat penting untuk dijaga dengan baik oleh pelajar!", expected: "Karena jejak digital (postingan, komentar, foto) bersifat permanen di internet. Jejak digital yang buruk dapat merusak reputasi di masa depan, bahkan dapat menjadi pertimbangan saat melamar sekolah lanjutan, beasiswa, atau pekerjaan kelak." }
+                ]
+            },
+            {
+                id: "bab9",
+                title: "Bab 9: Praktik Lintas Bidang",
+                summary: `<div class="prose max-w-none"><h3 class="text-xl font-bold text-blue-800">Kolaborasi Pengembangan Proyek</h3><p>Penerapan seluruh elemen informatika secara terpadu melalui kerja kelompok untuk mengembangkan artefak komputasional yang bermanfaat. Contoh proyek: Media Interaktif tentang Lempeng Bumi dan Pembuatan Mesin Hitung Uang Koin.</p></div>`,
+                practice: [
+                    { q: "Praktik Lintas Bidang (PLB) bertujuan untuk...", options: ["Menghafal rumus", "Menerapkan ilmu informatika berkolaborasi dengan bidang ilmu lain", "Bermain game di lab", "Membuat virus"], answer: 1 },
+                    { q: "Salah satu contoh proyek PLB di kelas VIII adalah...", options: ["Memasak air", "Membuat media interaktif Lempeng Bumi", "Membongkar mesin motor", "Menjahit baju"], answer: 1 },
+                    { q: "Dalam mengerjakan proyek kelompok PLB, dimensi Profil Pelajar Pancasila yang paling dilatih adalah...", options: ["Berkebinekaan Global", "Bergotong royong", "Beriman", "Individualis"], answer: 1 },
+                    { q: "Artefak komputasional Media Interaktif dibuat menggunakan konsep bidang ilmu...", options: ["Informatika dan IPS (Geografi)", "Informatika dan Olahraga", "Informatika dan Bahasa", "Informatika dan Agama"], answer: 0 },
+                    { q: "Langkah pertama dalam mengembangkan artefak komputasional adalah...", options: ["Coding / Programming", "Analisis masalah dan Perancangan (Desain)", "Testing", "Presentasi"], answer: 1 },
+                    { q: "Alat atau bahasa yang cocok digunakan untuk membuat program simulasi lempeng bumi untuk kelas VIII adalah...", options: ["Microsoft Excel", "Scratch atau Blockly", "Microsoft Word", "Notepad"], answer: 1 },
+                    { q: "Pembagian tugas yang jelas dalam kelompok bertujuan agar...", options: ["Satu orang bekerja, yang lain diam", "Pekerjaan lebih lambat", "Semua anggota berkontribusi dan proyek selesai lebih efektif", "Kelompok bubar"], answer: 2 },
+                    { q: "Setelah program/artefak selesai dibuat, tahap selanjutnya sebelum dipresentasikan adalah...", options: ["Dihapus", "Testing (Pengujian) untuk mencari bug", "Dijual mahal", "Langsung dikumpulkan tanpa dicek"], answer: 1 },
+                    { q: "Masalah 'Menghitung uang koin secara otomatis' diselesaikan dengan memanfaatkan konsep...", options: ["Fisika Kuantum", "Pengenalan Pola (Algoritma dan Variabel)", "Biologi", "Kimia"], answer: 1 },
+                    { q: "Mengkomunikasikan hasil karya PLB dapat dilakukan dalam bentuk...", options: ["Pameran, Presentasi kelas, atau Pembuatan Poster", "Bisik-bisik", "Menyimpannya di flashdisk saja", "Dikirim ke grup WA lalu dihapus"], answer: 0 }
+                ],
+                examPG: [
+                    { q: "Kemampuan bekerja sama mengembangkan perangkat lunak sangat penting karena di dunia industri...", options: ["Programmer bekerja sendirian di gua", "Proyek besar dibangun oleh tim yang terdiri dari berbagai keahlian", "Komputer hanya bisa dihidupkan 1 orang", "Internet gratis"], answer: 1 },
+                    { q: "Media interaktif tentang Lempeng Bumi berfungsi untuk...", options: ["Meramal gempa bumi", "Menjadi simulasi pembelajaran sains/geografi yang menarik berbasis komputer", "Membuat gempa buatan", "Game menembak"], answer: 1 },
+                    { q: "Pada proyek Mesin Hitung Uang Koin, komponen logika utama dalam kodenya adalah...", options: ["Mengubah warna latar belakang", "Menjumlahkan variabel nominal koin yang dimasukkan secara berulang", "Memutar lagu MP3", "Mendeteksi wajah pengguna"], answer: 1 },
+                    { q: "Saat melakukan 'Testing' program yang dibuat kelompok, kalian menemukan bahwa koin 1000 tidak terhitung. Proses memperbaiki hal ini disebut...", options: ["Hacking", "Modifikasi UI", "Debugging", "Routing"], answer: 2 },
+                    { q: "Pembuatan laporan proyek PLB umumnya menggunakan aplikasi...", options: ["Pengolah Kata (Word)", "Pengolah Angka (Excel)", "Pemutar Video", "Antivirus"], answer: 0 },
+                    { q: "Untuk menarik perhatian audiens saat presentasi hasil proyek, sebaiknya kita menggunakan aplikasi...", options: ["Spreadsheet", "Presentasi (PowerPoint) dengan infografis pendukung", "Command Prompt", "Calculator"], answer: 1 },
+                    { q: "Kegiatan 'Brainstorming' di awal proyek PLB dilakukan untuk...", options: ["Tidur siang", "Menggali ide dan mendiskusikan rancangan solusi", "Mencari kesalahan teman", "Mencari uang dana proyek"], answer: 1 },
+                    { q: "Keterampilan mengintegrasikan pengetahuan algoritma dengan pengetahuan geografi menunjukkan esensi dari kata...", options: ["Monodisiplin", "Lintas Bidang (Cross-Discipline)", "Isolasi Ilmu", "Fiksasi"], answer: 1 },
+                    { q: "Artefak komputasional yang baik harus memiliki aspek USABILITY, artinya...", options: ["Sangat mahal", "Mudah digunakan dan dipahami oleh penggunanya", "Kodenya sangat panjang", "Ukurannya ber-Gigabyte"], answer: 1 },
+                    { q: "Modifikasi pada Mesin Hitung Uang Koin misalnya...", options: ["Menghancurkan koin", "Menambah fitur menghitung uang kembali (kembalian)", "Mengecat komputer", "Menambah keyboard"], answer: 1 }
+                ],
+                examEssay: [
+                    { q: "Apa pengertian dari Praktik Lintas Bidang (PLB) dalam Informatika?", expected: "Praktik Lintas Bidang adalah kegiatan mengintegrasikan pengetahuan komputasi/informatika dengan ilmu pengetahuan bidang lain (seperti sains, IPS, matematika) untuk menyelesaikan persoalan dunia nyata atau membuat artefak digital." },
+                    { q: "Sebutkan 4 tahapan umum dalam pengerjaan proyek / pengembangan artefak komputasional secara kelompok!", expected: "1. Analisis masalah dan Brainstorming ide.\n2. Perancangan (Desain UI dan Algoritma).\n3. Implementasi (Coding/Pembuatan).\n4. Pengujian (Testing) dan Evaluasi.\n(Tahap akhir: Komunikasi/Presentasi)." },
+                    { q: "Mengapa pembagian peran (siapa mengerjakan apa) sangat penting saat bergotong royong mengerjakan proyek TIK?", expected: "Agar pekerjaan lebih terstruktur, tidak ada pekerjaan yang tumpang tindih, mempercepat waktu penyelesaian, dan memastikan setiap anggota dapat berkontribusi sesuai dengan kemampuannya secara adil." },
+                    { q: "Dalam proyek 'Media Interaktif Lempeng Bumi', bidang ilmu apa saja yang dikolaborasikan dan jelaskan perannya!", expected: "1. Informatika: Berperan dalam pembuatan algoritma, logika pemrograman (Scratch/Blockly), dan desain UI media interaktif.\n2. Ilmu Pengetahuan Sosial/Geografi: Berperan sebagai sumber konten/materi keilmuan tentang jenis lempeng, tektonik, dan dampaknya." },
+                    { q: "Jelaskan satu ide fitur tambahan untuk proyek program 'Mesin Hitung Uang Koin' agar menjadi lebih bermanfaat!", expected: "Fitur tambahan penghitung kembalian. Sistem tidak hanya menjumlahkan koin yang dimasukkan, tetapi pengguna bisa memasukkan 'Total Harga Barang', lalu sistem secara otomatis menghitung berapa sisa kembalian yang harus diberikan kepada pembeli berdasarkan jumlah koin yang masuk." }
+                ]
+            }
+        ];
+    </script>
+
+    <script>
+        const LMSApp = {
+            data: chaptersData,
+            activeChapter: 0,
+            activeTab: 'summary',
+            isSidebarOpen: false,
+            examPhase: 'take', // 'take' or 'grade' or 'result'
+            tempPgScore: 0,
+            userExamAnswers: { pg: [], essay: [] },
+
+            init() {
+                this.renderSidebar();
+                this.renderMain();
+            },
+
+            toggleSidebar() {
+                this.isSidebarOpen = !this.isSidebarOpen;
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('mobile-overlay');
+                if(this.isSidebarOpen) {
+                    sidebar.classList.remove('-translate-x-full');
+                    overlay.classList.remove('hidden');
+                } else {
+                    sidebar.classList.add('-translate-x-full');
+                    overlay.classList.add('hidden');
+                }
+            },
+
+            renderSidebar() {
+                const sidebarMenu = document.getElementById('sidebar-menu');
+                sidebarMenu.innerHTML = this.data.map((chap, idx) => `
+                    <li>
+                        <button onclick="LMSApp.selectChapter(${idx})" class="w-full text-left px-4 py-3 rounded-lg transition-colors flex items-center justify-between ${this.activeChapter === idx ? 'bg-blue-100 text-blue-800 shadow-sm font-semibold' : 'text-gray-600 hover:bg-gray-100'}">
+                            <span class="text-sm line-clamp-2">${chap.title}</span>
+                            ${this.activeChapter === idx ? '<svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>' : ''}
+                        </button>
+                    </li>
+                `).join('');
+            },
+
+            selectChapter(idx) {
+                this.activeChapter = idx;
+                this.activeTab = 'summary'; // Reset to summary when switching chapter
+                this.examPhase = 'take';
+                this.renderSidebar();
+                this.renderMain();
+                if(window.innerWidth < 768 && this.isSidebarOpen) {
+                    this.toggleSidebar(); // Auto-close sidebar on mobile
+                }
+                document.getElementById('content-area').scrollTop = 0;
+            },
+
+            selectTab(tab) {
+                this.activeTab = tab;
+                if(tab === 'exam') this.examPhase = 'take'; // Reset exam state
+                this.renderMain();
+                document.getElementById('content-area').scrollTop = 0;
+            },
+
+            renderMain() {
+                const chap = this.data[this.activeChapter];
+                document.getElementById('chapter-title').innerText = chap.title;
+                
+                // Update Tabs UI Classes
+                ['summary', 'practice', 'exam'].forEach(tab => {
+                    const el = document.getElementById(`tab-${tab}`);
+                    if(this.activeTab === tab) {
+                        el.classList.remove('tab-inactive');
+                        el.classList.add('tab-active');
+                    } else {
+                        el.classList.remove('tab-active');
+                        el.classList.add('tab-inactive');
+                    }
+                });
+
+                const contentArea = document.getElementById('content-area');
+                
+                if(this.activeTab === 'summary') {
+                    contentArea.innerHTML = `
+                        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 max-w-4xl mx-auto animation-fade">
+                            ${chap.summary}
+                        </div>
+                    `;
+                } else if (this.activeTab === 'practice') {
+                    this.renderPracticeUI(contentArea, chap);
+                } else if (this.activeTab === 'exam') {
+                    this.renderExamUI(contentArea, chap);
+                }
+            },
+
+            renderPracticeUI(container, chap) {
+                let html = `
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 max-w-4xl mx-auto">
+                        <div class="border-b border-gray-100 pb-5 mb-6">
+                            <h2 class="text-2xl font-extrabold text-gray-800">Latihan Soal - ${chap.title.split(':')[0]}</h2>
+                            <p class="text-gray-500 mt-2 text-sm">Kerjakan 10 soal pilihan ganda berikut untuk melatih pemahamanmu. Sistem akan langsung mengoreksi jawaban setelah tombol kumpulkan ditekan.</p>
+                        </div>
+                        <form id="practice-form" onsubmit="event.preventDefault(); LMSApp.gradePractice();">
+                `;
+                
+                chap.practice.forEach((item, index) => {
+                    html += `
+                        <div class="mb-6 p-5 border border-gray-200 rounded-xl bg-gray-50 hover:border-blue-300 transition-colors" id="pract-q-${index}">
+                            <p class="font-semibold mb-4 text-gray-800 leading-relaxed"><span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded text-sm mr-2">${index + 1}</span> ${item.q}</p>
+                            <div class="space-y-3 pl-2">
+                    `;
+                    item.options.forEach((opt, oIdx) => {
+                        html += `
+                            <label class="flex items-start space-x-3 cursor-pointer group">
+                                <div class="flex items-center h-5">
+                                    <input type="radio" name="pract_q_${index}" value="${oIdx}" class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" required>
+                                </div>
+                                <div class="text-sm text-gray-700 group-hover:text-blue-700 font-medium">${opt}</div>
+                            </label>
+                        `;
+                    });
+                    html += `
+                            </div>
+                            <div id="pract-feedback-${index}" class="mt-4 p-3 rounded-lg hidden text-sm font-bold flex items-center"></div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                        <div class="mt-8 pt-6 border-t border-gray-100 flex flex-col sm:flex-row justify-between items-center bg-white sticky bottom-0 z-10">
+                            <div id="pract-result" class="text-xl md:text-2xl font-black text-blue-700 hidden mb-4 sm:mb-0"></div>
+                            <button type="submit" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">Kumpulkan Latihan</button>
+                        </div>
+                    </form></div>
+                `;
+                container.innerHTML = html;
+            },
+
+            gradePractice() {
+                const form = document.getElementById('practice-form');
+                const formData = new FormData(form);
+                const chap = this.data[this.activeChapter];
+                let score = 0;
+                let correctCount = 0;
+                
+                chap.practice.forEach((item, idx) => {
+                    const selected = formData.get(`pract_q_${idx}`);
+                    const feedbackEl = document.getElementById(`pract-feedback-${idx}`);
+                    const cardEl = document.getElementById(`pract-q-${idx}`);
+                    
+                    feedbackEl.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+                    cardEl.classList.remove('border-green-300', 'border-red-300');
+                    
+                    if (selected !== null && parseInt(selected) === item.answer) {
+                        score += 10;
+                        correctCount++;
+                        feedbackEl.innerHTML = `<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> Jawaban Tepat!`;
+                        feedbackEl.classList.add('bg-green-100', 'text-green-800');
+                        cardEl.classList.add('border-green-300');
+                    } else {
+                        feedbackEl.innerHTML = `<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> Salah. Jawaban Benar: <span class="ml-1 font-bold">${item.options[item.answer]}</span>`;
+                        feedbackEl.classList.add('bg-red-100', 'text-red-800');
+                        cardEl.classList.add('border-red-300');
+                    }
+                });
+                
+                const resultEl = document.getElementById('pract-result');
+                resultEl.innerHTML = `Skor: ${score} <span class="text-sm font-normal text-gray-500">(${correctCount}/10 Benar)</span>`;
+                resultEl.classList.remove('hidden');
+                
+                // Scroll slightly to make result visible nicely
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            },
+
+            renderExamUI(container, chap) {
+                if (this.examPhase === 'take') {
+                    let html = `
+                        <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 max-w-4xl mx-auto">
+                            <div class="border-b border-gray-100 pb-5 mb-6">
+                                <h2 class="text-2xl font-extrabold text-gray-800 flex items-center">
+                                    <svg class="w-7 h-7 mr-2 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>
+                                    Ulangan Harian
+                                </h2>
+                                <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mt-4 text-sm text-yellow-800 rounded-r-lg">
+                                    <strong>Kriteria Penilaian Proporsional & Ilmiah:</strong><br>
+                                    Bagian I (Pilihan Ganda): 10 Soal (Bobot 50%, 5 poin/soal).<br>
+                                    Bagian II (Essay): 5 Soal (Bobot 50%, 10 poin/soal).
+                                </div>
+                            </div>
+                            
+                            <form id="exam-form" onsubmit="event.preventDefault(); LMSApp.startExamGrading();">
+                                
+                                <div class="bg-blue-600 text-white p-3 rounded-lg mb-6 shadow-md inline-block">
+                                    <h3 class="text-lg font-bold">BAGIAN I: PILIHAN GANDA</h3>
+                                </div>
+                    `;
+                    
+                    chap.examPG.forEach((item, index) => {
+                        html += `
+                            <div class="mb-6 p-4 border border-gray-200 rounded-xl bg-gray-50">
+                                <p class="font-semibold mb-3 text-gray-800"><span class="bg-blue-200 text-blue-900 px-2 py-0.5 rounded text-sm mr-2">${index + 1}</span> ${item.q}</p>
+                                <div class="space-y-2 pl-2">
+                        `;
+                        item.options.forEach((opt, oIdx) => {
+                            html += `
+                                <label class="flex items-start space-x-3 cursor-pointer group">
+                                    <div class="flex items-center h-5">
+                                        <input type="radio" name="exam_pg_${index}" value="${oIdx}" class="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" required>
+                                    </div>
+                                    <div class="text-sm text-gray-700 font-medium">${opt}</div>
+                                </label>
+                            `;
+                        });
+                        html += `</div></div>`;
+                    });
+                    
+                    html += `
+                                <div class="bg-purple-600 text-white p-3 rounded-lg mb-6 mt-10 shadow-md inline-block">
+                                    <h3 class="text-lg font-bold">BAGIAN II: ESSAY</h3>
+                                </div>
+                    `;
+
+                    chap.examEssay.forEach((item, index) => {
+                        html += `
+                            <div class="mb-6 p-5 border border-purple-200 rounded-xl bg-purple-50/30">
+                                <p class="font-semibold mb-3 text-gray-800"><span class="bg-purple-200 text-purple-900 px-2 py-0.5 rounded text-sm mr-2">E${index + 1}</span> ${item.q}</p>
+                                <textarea name="exam_essay_${index}" rows="4" class="w-full border-gray-300 rounded-lg shadow-sm focus:border-purple-300 focus:ring focus:ring-purple-200 focus:ring-opacity-50 p-3 text-sm text-gray-800 transition-shadow" placeholder="Ketik jawaban lengkap Anda di sini..." required></textarea>
+                            </div>
+                        `;
+                    });
+                    
+                    html += `
+                                <div class="mt-8 pt-6 border-t border-gray-100 flex justify-end sticky bottom-0 bg-white z-10 pb-2">
+                                    <button type="submit" class="w-full sm:w-auto bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-xl shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5">Kumpulkan Ulangan Harian</button>
+                                </div>
+                            </form>
+                        </div>
+                    `;
+                    container.innerHTML = html;
+                } else if (this.examPhase === 'grade') {
+                    this.drawExamGradingUI(container, chap);
+                }
+            },
+
+            startExamGrading() {
+                const chap = this.data[this.activeChapter];
+                let pgScore = 0;
+                const form = document.getElementById('exam-form');
+                const formData = new FormData(form);
+                
+                this.userExamAnswers = { pg: [], essay: [] };
+                
+                // Process PG
+                chap.examPG.forEach((item, idx) => {
+                    const ans = parseInt(formData.get(`exam_pg_${idx}`));
+                    this.userExamAnswers.pg.push(ans);
+                    if (ans === item.answer) {
+                        pgScore += 5; // 10 questions @5 pts = 50 max
+                    }
+                });
+                this.tempPgScore = pgScore;
+                
+                // Process Essay
+                chap.examEssay.forEach((item, idx) => {
+                    this.userExamAnswers.essay.push(formData.get(`exam_essay_${idx}`));
+                });
+                
+                this.examPhase = 'grade';
+                this.renderMain(); // Will call drawExamGradingUI
+            },
+
+            drawExamGradingUI(container, chap) {
+                let html = `
+                    <div class="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 max-w-4xl mx-auto animation-fade">
+                        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-6 rounded-xl shadow-md mb-8 flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-bold mb-1">Fase Penilaian Essay</h2>
+                                <p class="text-blue-100 text-sm">Sistem telah menilai bagian Pilihan Ganda secara otomatis.</p>
+                            </div>
+                            <div class="bg-white/20 px-4 py-2 rounded-lg text-center backdrop-blur-sm">
+                                <p class="text-xs text-blue-100 uppercase tracking-widest font-semibold mb-1">Skor PG</p>
+                                <p class="text-3xl font-black">${this.tempPgScore}<span class="text-lg font-normal text-blue-200">/50</span></p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border border-yellow-200 p-4 mb-8 rounded-lg">
+                            <p class="text-yellow-800 text-sm"><strong>Instruksi Penilaian Mandiri:</strong> Baca jawaban yang Anda tulis, lalu bandingkan dengan <strong>Rubrik/Kunci Jawaban</strong> yang disediakan sistem. Berikan nilai yang jujur dan objektif antara <strong>0 hingga 10</strong> untuk setiap soal. (Max Essay: 50 poin).</p>
+                        </div>
+                        
+                        <form id="grading-form" onsubmit="event.preventDefault(); LMSApp.finalizeExam();">
+                `;
+                
+                chap.examEssay.forEach((item, index) => {
+                    const userAns = this.userExamAnswers.essay[index] || '';
+                    html += `
+                        <div class="mb-8 p-5 border-2 border-gray-200 rounded-xl bg-white shadow-sm hover:border-indigo-300 transition-colors">
+                            <p class="font-bold mb-4 text-gray-800 text-lg border-b pb-2">Soal Essay ${index + 1}: <br><span class="font-normal text-base mt-1 block">${item.q}</span></p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div class="bg-gray-50 border border-gray-200 p-4 rounded-lg">
+                                    <p class="text-xs font-bold text-gray-500 uppercase mb-2">Jawaban Siswa:</p>
+                                    <p class="text-gray-800 text-sm italic whitespace-pre-wrap">"${userAns}"</p>
+                                </div>
+                                <div class="bg-green-50 border border-green-200 p-4 rounded-lg">
+                                    <p class="text-xs font-bold text-green-700 uppercase mb-2">Rubrik Kunci Jawaban:</p>
+                                    <p class="text-green-900 text-sm whitespace-pre-wrap">${item.expected}</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-center justify-end bg-indigo-50 p-3 rounded-lg border border-indigo-100">
+                                <label class="font-bold text-indigo-900 mr-4">Berikan Nilai (0 - 10):</label>
+                                <input type="number" name="grade_essay_${index}" min="0" max="10" required class="form-input w-24 border-gray-300 rounded-md shadow-sm focus:border-indigo-500 focus:ring focus:ring-indigo-200 p-2 text-center text-lg font-bold text-indigo-700" placeholder="0">
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `
+                            <div class="mt-8 pt-6 border-t border-gray-100 flex justify-end sticky bottom-0 bg-white z-10 pb-2">
+                                <button type="submit" class="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white font-bold py-4 px-10 rounded-xl shadow-lg hover:shadow-xl transition-all transform hover:scale-105 flex items-center justify-center">
+                                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Hitung Nilai Akhir
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                
+                container.innerHTML = html;
+                window.scrollTo(0,0);
+            },
+
+            finalizeExam() {
+                const form = document.getElementById('grading-form');
+                const formData = new FormData(form);
+                const chap = this.data[this.activeChapter];
+                
+                let essayScore = 0;
+                chap.examEssay.forEach((item, idx) => {
+                    essayScore += parseInt(formData.get(`grade_essay_${idx}`));
+                });
+                
+                const finalScore = this.tempPgScore + essayScore;
+                this.examPhase = 'result';
+                
+                // Color logic based on score
+                let gradeColor = "text-green-600";
+                let bgGradient = "from-green-50 to-emerald-100";
+                let badge = "LULUS SANGAT BAIK";
+                
+                if(finalScore < 75) {
+                    gradeColor = "text-red-600";
+                    bgGradient = "from-red-50 to-rose-100";
+                    badge = "REMEDIAL";
+                } else if (finalScore < 85) {
+                    gradeColor = "text-blue-600";
+                    bgGradient = "from-blue-50 to-cyan-100";
+                    badge = "LULUS BAIK";
+                }
+                
+                const container = document.getElementById('content-area');
+                container.innerHTML = `
+                    <div class="bg-white p-8 md:p-12 rounded-2xl shadow-lg border border-gray-200 max-w-3xl mx-auto text-center animation-fade">
+                        
+                        <div class="inline-block p-5 rounded-full bg-gradient-to-br ${bgGradient} ${gradeColor} mb-6 shadow-inner border border-white">
+                            <svg class="w-20 h-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        
+                        <h2 class="text-3xl font-black text-gray-800 mb-2">Ulangan Selesai!</h2>
+                        <p class="text-gray-500 mb-8 max-w-md mx-auto">Anda telah menyelesaikan asesmen untuk materi <strong>${chap.title}</strong>.</p>
+                        
+                        <div class="bg-gray-50 rounded-2xl p-6 md:p-8 mb-8 border border-gray-100">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+                                
+                                <!-- PG Score -->
+                                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                                    <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">Pilihan Ganda</p>
+                                    <p class="text-4xl font-black text-blue-700">${this.tempPgScore}</p>
+                                    <p class="text-xs text-gray-400 mt-1">Maksimal: 50</p>
+                                </div>
+                                
+                                <!-- Add Sign -->
+                                <div class="hidden md:block text-4xl text-gray-300 font-black">+</div>
+                                
+                                <!-- Essay Score -->
+                                <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                                    <p class="text-xs text-gray-500 font-bold uppercase tracking-wider mb-1">Essay</p>
+                                    <p class="text-4xl font-black text-purple-700">${essayScore}</p>
+                                    <p class="text-xs text-gray-400 mt-1">Maksimal: 50</p>
+                                </div>
+                                
+                            </div>
+                            
+                            <hr class="my-6 border-gray-200 border-dashed">
+                            
+                            <!-- Final Score -->
+                            <div>
+                                <p class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-2">Total Nilai Akhir</p>
+                                <p class="text-7xl font-black ${gradeColor} drop-shadow-sm">${finalScore}</p>
+                                <div class="mt-4 inline-block px-4 py-1 rounded-full border border-current text-xs font-bold tracking-widest ${gradeColor}">
+                                    ${badge}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button onclick="LMSApp.selectTab('summary')" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-3 px-8 rounded-xl transition-all shadow-md">Kembali ke Materi</button>
+                    </div>
+                `;
+                window.scrollTo(0,0);
+            }
+        };
+
+        // Initialize App on load
+        document.addEventListener('DOMContentLoaded', () => {
+            LMSApp.init();
+        });
+    </script>
+</body>
+</html>
